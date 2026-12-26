@@ -556,7 +556,7 @@
             </div>
         </div>
         <div id="doc-preview-viewport" class="flex-1 w-full overflow-auto flex justify-center items-start">
-            <div class="bg-white shadow-2xl rounded-xl overflow-hidden" id="doc-render-area"></div>
+            <div class="bg-white shadow-2xl rounded-xl shrink-0" style="width:794px;" id="doc-render-area"></div>
         </div>
     </div>
 
@@ -1614,6 +1614,8 @@
             const vp = el('doc-preview-viewport'), area = el('doc-render-area');
             if (!vp || !area || el('doc-preview-modal')?.classList.contains('hidden')) return;
             const scale = Math.min(1, Math.max(0.3, (vp.clientWidth - 16) / 794));
+            area.style.width = '794px';
+            area.style.flexShrink = '0';
             area.style.transform = `scale(${scale})`;
             area.style.transformOrigin = 'top center';
         }
