@@ -1727,7 +1727,7 @@
             if (!currentOrder) return;
             const area = el('doc-render-area'), tot = computeOrderTotals(currentOrder);
             const titleText = el('doc-preview-title')?.textContent || 'سند';
-            const caption = `${titleText}\nالعميل: ${currentOrder.customer || '—'}\nالصافي النهائي: ${formatMoney(tot.grand)} ر.س`;
+            const caption = `${titleText}\nشركة لؤلؤة الطباعة\nالصافي النهائي: ${formatMoney(tot.grand)} ر.س`;
             if (area && typeof html2canvas !== 'undefined') {
                 const prevT = area.style.transform; area.style.transform = 'none';
                 try {
@@ -1749,7 +1749,7 @@
             if (!currentOrder) return;
             const area = el('doc-render-area'), tot = computeOrderTotals(currentOrder);
             const titleText = el('doc-preview-title')?.textContent || 'سند';
-            const caption = `${titleText}\nالعميل: ${currentOrder.customer || '—'}\nالصافي النهائي: ${formatMoney(tot.grand)} ر.س`;
+            const caption = `${titleText}\nشركة لؤلؤة الطباعة\nالصافي النهائي: ${formatMoney(tot.grand)} ر.س`;
             if (!area || typeof html2canvas === 'undefined' || !window.jspdf?.jsPDF) return showToast('مكتبة إنشاء PDF غير متوفرة حالياً.');
             const prevT = area.style.transform; area.style.transform = 'none';
             try {
@@ -1794,7 +1794,9 @@
             el('send-html-modal').classList.add('hidden');
             const tot = computeOrderTotals(currentOrder);
             const targetUrl = `${APP_BASE_URL}#data=${encodeURIComponent(JSON.stringify(currentOrder))}`;
-            const caption = `طلب رقم: ${currentOrder.orderId}\nالعميل: ${currentOrder.customer || '—'}\nالقسم المستهدف: ${targetDept}\nالإجمالي: ${formatMoney(tot.grand)} ر.س${noteText ? `\nملاحظة: ${noteText}` : ''}`;
+            const latestNote = (currentOrder.notes || [])[0];
+            const latestNoteLine = latestNote?.text ? `\nآخر تحديث: ${latestNote.text}${latestNote.byName ? ` (${latestNote.byName})` : ''}` : '';
+            const caption = `طلب رقم: ${currentOrder.orderId}\nالعميل: ${currentOrder.customer || '—'}\nالقسم المستهدف: ${targetDept}\nالإجمالي: ${formatMoney(tot.grand)} ر.س${latestNoteLine}`;
             const packetHtml = `<!DOCTYPE html><html lang="ar" dir="rtl"><head><meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1.0"><title>توجيه طلب ${currentOrder.orderId}</title></head><body style="font-family:Cairo,sans-serif;text-align:center;padding:40px;background:#f8fafc;color:#0a364c;"><h2>جاري فتح الطلب ${currentOrder.orderId}...</h2><p>إذا لم يتم التحويل تلقائياً اضغط الزر أدناه:</p><a href="${targetUrl}" style="display:inline-block;padding:12px 24px;background:#00a0dc;color:#fff;text-decoration:none;border-radius:12px;font-weight:bold;">فتح الطلب في النظام</a><script>window.location.replace(${JSON.stringify(targetUrl)});<\/script></body></html>`;
             const file = new File([packetHtml], `order-${currentOrder.orderId}.html`, { type: 'text/html' });
             if (navigator.canShare && navigator.canShare({ files: [file] })) {
