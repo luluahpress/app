@@ -1387,30 +1387,60 @@
         }
         function sendOrderHtmlPacket() {
             if (!currentOrder) return;
-            const { targetUrl, caption } = buildCurrentPacketObj();
+            const { packetId, targetDept, noteText, targetUrl, caption } = buildCurrentPacketObj();
+            const safeId = currentOrder.orderId.replace(/[^\w\-]/g, '_');
+            const title = `توجيه طلب — ${currentOrder.orderId}`;
+            const html = `<!DOCTYPE html><html lang="ar" dir="rtl"><head><meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta http-equiv="refresh" content="1;url=${targetUrl}"><title>${escapeHtml(title)} — luluahpress</title><style>body{font-family:system-ui,-apple-system,sans-serif;background:#f1f5f9;color:#0f172a;display:flex;align-items:center;justify-content:center;min-height:100vh;margin:0;padding:16px;text-align:center}.card{background:#fff;border-radius:20px;padding:28px 22px;max-width:420px;width:100%;box-shadow:0 12px 35px rgba(10,54,76,.12);border:1px solid #e2e8f0}h1{font-size:18px;margin:6px 0;color:#0a364c}p{font-size:13px;color:#475569;line-height:1.6}.btn{display:block;margin-top:18px;background:#0a364c;color:#fff;text-decoration:none;font-weight:800;font-size:14px;padding:14px;border-radius:14px}</style></head><body><div class="card"><h1>${escapeHtml(title)}</h1><p>${escapeHtml(currentOrder.customer || '')}${noteText ? '<br><strong>ملاحظة:</strong> ' + escapeHtml(noteText) : ''}</p><a class="btn" href="${targetUrl}">فتح في تطبيق luluahpress</a><p style="font-size:11px;margin-top:10px;color:#94a3b8">سيتم التحويل تلقائياً خلال ثانية واحدة...</p></div><script>setTimeout(function(){window.location.href=${JSON.stringify(targetUrl)};},300);<\/script></body></html>`;
+            const fileName = `${safeId}.html`;
+            const file = new File([html], fileName, { type: 'text/html' });
+
             // Copy WhatsApp caption automatically
             try {
-                const ta = document.createElement('textarea');
-                ta.value = caption;
-                ta.style.position = 'fixed';
-                ta.style.opacity = '0';
-                document.body.appendChild(ta);
-                ta.select();
-                document.execCommand('copy');
-                document.body.removeChild(ta);
+                if (navigator.clipboard && navigator.clipboard.writeText) {
+                    navigator.clipboard.writeText(caption).catch(() => {});
+                } else {
+                    const ta = document.createElement('textarea');
+                    ta.value = caption;
+                    ta.style.position = 'fixed';
+                    ta.style.opacity = '0';
+                    document.body.appendChild(ta);
+                    ta.select();
+                    document.execCommand('copy');
+                    document.body.removeChild(ta);
+                }
             } catch (e) {}
-            const safeId = currentOrder.orderId.replace(/[^\w\-]/g, '_');
-            const html = `<!DOCTYPE html><html lang="ar" dir="rtl"><head><meta charset="UTF-8"><meta http-equiv="refresh" content="0;url=${targetUrl}"><title>${safeId}</title></head><body style="font-family:sans-serif;text-align:center;padding:40px;"><h2>جارٍ فتح الطلب ${safeId}...</h2><p><a href="${targetUrl}">اضغط هنا إذا لم يتم الفتح تلقائياً</a></p></body></html>`;
-            const blob = new Blob([html], { type: 'text/html;charset=utf-8' });
+
+            const finalizeState = () => {
+                if (!Array.isArray(currentOrder.seenPackets)) currentOrder.seenPackets = [];
+                if (packetId && !currentOrder.seenPackets.includes(packetId)) currentOrder.seenPackets.push(packetId);
+                closeRouteOrderModal();
+                saveCurrentOrder(false);
+            };
+
+            // Direct share to WhatsApp on supported mobile browsers
+            if (navigator.canShare && navigator.canShare({ files: [file] })) {
+                navigator.share({ title, text: caption, files: [file] })
+                    .then(() => {
+                        finalizeState();
+                        showToast('تمت المشاركة! (الشرح منسوخ في الحافظة للصق السريع إن لزم) ✅');
+                    })
+                    .catch((e) => {
+                        if (e && e.name === 'AbortError') return;
+                        finalizeState();
+                        window.open(`https://wa.me/?text=${encodeURIComponent(caption + '\n' + targetUrl)}`, '_blank', 'noopener');
+                    });
+                return;
+            }
+
+            // Fallback download for desktop browsers that do not support file sharing
+            finalizeState();
             const link = document.createElement('a');
-            link.href = URL.createObjectURL(blob);
-            link.download = `${safeId}.html`;
+            link.href = URL.createObjectURL(file);
+            link.download = fileName;
             document.body.appendChild(link);
             link.click();
             document.body.removeChild(link);
             setTimeout(() => URL.revokeObjectURL(link.href), 1000);
-            closeRouteOrderModal();
-            saveCurrentOrder(false);
             showToast('تم تنزيل ملف HTML ونسخ نص الواتساب للحافظة ✅');
         }
         function triggerReverseDirective(type) {
