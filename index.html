@@ -246,12 +246,18 @@
                 <div class="space-y-4">
                     <!-- 4. Documents (6 Types) -->
                     <div class="bg-white rounded-2xl shadow-sm border border-slate-200 p-4 space-y-2.5">
-                        <div class="flex items-center justify-between border-b border-slate-100 pb-2">
+                        <div class="flex flex-wrap items-center justify-between gap-2 border-b border-slate-100 pb-2">
                             <h2 class="text-sm font-extrabold text-[#0a364c]">إصدار السندات (A4)</h2>
-                            <label class="flex items-center gap-1 text-[10px] font-bold text-slate-600 cursor-pointer">
-                                <input type="checkbox" id="ord-show-stamp" onchange="toggleStampOnOrder(this.checked)" class="rounded">
-                                الختم الرسمي
-                            </label>
+                            <div class="flex items-center gap-3">
+                                <label class="flex items-center gap-1 text-[10px] font-bold text-slate-600 cursor-pointer">
+                                    <input type="checkbox" id="ord-show-item-images" onchange="toggleItemImagesInDoc(this.checked)" class="rounded">
+                                    صور البنود
+                                </label>
+                                <label class="flex items-center gap-1 text-[10px] font-bold text-slate-600 cursor-pointer">
+                                    <input type="checkbox" id="ord-show-stamp" onchange="toggleStampOnOrder(this.checked)" class="rounded">
+                                    الختم الرسمي
+                                </label>
+                            </div>
                         </div>
                         <div class="grid grid-cols-2 gap-2">
                             <button type="button" onclick="openDocPreview('quotation')" class="bg-sky-50 hover:bg-sky-100 text-sky-900 border border-sky-200 text-xs font-bold py-2.5 rounded-xl">عرض أسعار</button>
@@ -404,6 +410,7 @@
             <div class="no-print bg-white rounded-2xl p-3 flex flex-wrap items-center justify-between gap-2 shadow-lg">
                 <span id="doc-preview-title" class="text-sm font-extrabold text-[#0a364c]"></span>
                 <div class="flex flex-wrap gap-1.5">
+                    <button type="button" onclick="shareDocViaWhatsApp()" class="bg-[#25D366] hover:bg-emerald-600 text-white text-xs font-bold px-3 py-2 rounded-xl">💬 إرسال عبر واتساب</button>
                     <button type="button" onclick="window.print()" class="bg-[#0a364c] text-white text-xs font-bold px-3 py-2 rounded-xl">🖨️ طباعة / PDF</button>
                     <button type="button" onclick="downloadDocAsImage()" class="bg-[#00a0dc] text-white text-xs font-bold px-3 py-2 rounded-xl">🖼️ حفظ كصورة PNG</button>
                     <button type="button" onclick="el('doc-preview-modal').classList.add('hidden')" class="bg-slate-200 text-slate-800 text-xs font-bold px-3 py-2 rounded-xl">إغلاق</button>
@@ -555,7 +562,12 @@
         }
         function formatTime(ts) {
             if (!ts) return '';
-            try { return new Date(ts).toLocaleString('ar-SA', { dateStyle: 'short', timeStyle: 'short' }); } catch { return ''; }
+            try {
+                const d = new Date(ts);
+                if (isNaN(d.getTime())) return '';
+                const pad = (x) => String(x).padStart(2, '0');
+                return `${d.getFullYear()}/${pad(d.getMonth() + 1)}/${pad(d.getDate())} ${pad(d.getHours())}:${pad(d.getMinutes())}`;
+            } catch { return ''; }
         }
         function genEntityId(prefix) {
             return `${prefix}-${Date.now().toString(36)}-${Math.random().toString(36).slice(2, 6).toUpperCase()}`;
@@ -678,7 +690,7 @@
                 status: 'new', currentDept: 'المبيعات', assignee: '',
                 customer: '', customerPhone: '', customerTaxNo: '', dueDate: '',
                 salesRep: '', staffWhatsapp: COMPANY_WHATSAPP, terms: '',
-                vatInclusive: false, showStamp: true,
+                vatInclusive: false, showStamp: true, showItemImagesInDoc: false,
                 customerPO: { number: '', status: 'none' },
                 shipping: { method: 'carrier', city: '', carrier: '', receiverName: '', receiverPhone: '', paymentMode: 'receiver', packagesCount: '', trackingNo: '' },
                 items: [], printFiles: [], notes: [], seenPackets: [], fieldUpdatedAt: {},
@@ -704,8 +716,8 @@
             const wrap = el('status-filter-chips');
             const chips = [{ key: 'all', label: `الكل (${ordersCache.length})` }];
             Object.entries(ORDER_STATUSES).forEach(([k, v]) => {
-                const count = ordersCache.filter(o => o.status === k).length;
-                chips.push({ key: k, label: `${v.label} (${count})` });
+                const cnt = ordersCache.filter(o => o.status === k).length;
+                if (cnt > 0 || activeStatusFilter === k) chips.push({ key: k, label: `${v.label} (${cnt})` });
             });
             wrap.innerHTML = chips.map(c => {
                 const active = activeStatusFilter === c.key;
@@ -829,6 +841,7 @@
             el('ord-po-status').value = currentOrder.customerPO?.status || 'none';
             el('ord-vat-inclusive').checked = !!currentOrder.vatInclusive;
             el('ord-show-stamp').checked = currentOrder.showStamp !== false;
+            if (el('ord-show-item-images')) el('ord-show-item-images').checked = !!currentOrder.showItemImagesInDoc;
             el('ord-terms').value = currentOrder.terms || '';
 
             const stSel = el('ord-status');
@@ -900,6 +913,12 @@
             if (!currentOrder) return;
             currentOrder.showStamp = !!val;
             touchField(currentOrder, 'showStamp');
+            saveCurrentOrder(false);
+        }
+        function toggleItemImagesInDoc(val) {
+            if (!currentOrder) return;
+            currentOrder.showItemImagesInDoc = !!val;
+            touchField(currentOrder, 'showItemImagesInDoc');
             saveCurrentOrder(false);
         }
         function changeOrderStatus(newStatus) {
@@ -1382,8 +1401,24 @@
             const payload = { packetId, exportedAt: Date.now(), targetDept, noteText, order: currentOrder };
             const encoded = encodeBase64Unicode(JSON.stringify(payload));
             const targetUrl = `${APP_BASE_URL}#data=${encodeURIComponent(encoded)}`;
-            const caption = `📦 *توجيه طلب — لؤلؤة الطباعة*\nرقم الطلب: ${currentOrder.orderId}\nالعميل: ${currentOrder.customer || '—'}\nالقسم المستهدف: ${targetDept}${noteText ? `\nملاحظة: ${noteText}` : ''}\nافتح ملف HTML المرفق داخل التطبيق لاستلام التحديث.`;
+            const caption = `📦 *توجيه طلب — لؤلؤة الطباعة*\nالعميل: ${currentOrder.customer || '—'}\nالقسم المستهدف: ${targetDept}${noteText ? `\nملاحظة: ${noteText}` : ''}`;
             return { packetId, targetDept, noteText, targetUrl, caption };
+        }
+        function copyTextToClipboard(text) {
+            try {
+                if (navigator.clipboard && navigator.clipboard.writeText) {
+                    navigator.clipboard.writeText(text).catch(() => {});
+                } else {
+                    const ta = document.createElement('textarea');
+                    ta.value = text;
+                    ta.style.position = 'fixed';
+                    ta.style.opacity = '0';
+                    document.body.appendChild(ta);
+                    ta.select();
+                    document.execCommand('copy');
+                    document.body.removeChild(ta);
+                }
+            } catch (e) {}
         }
         function sendOrderHtmlPacket() {
             if (!currentOrder) return;
@@ -1395,20 +1430,7 @@
             const file = new File([html], fileName, { type: 'text/html' });
 
             // Copy WhatsApp caption automatically
-            try {
-                if (navigator.clipboard && navigator.clipboard.writeText) {
-                    navigator.clipboard.writeText(caption).catch(() => {});
-                } else {
-                    const ta = document.createElement('textarea');
-                    ta.value = caption;
-                    ta.style.position = 'fixed';
-                    ta.style.opacity = '0';
-                    document.body.appendChild(ta);
-                    ta.select();
-                    document.execCommand('copy');
-                    document.body.removeChild(ta);
-                }
-            } catch (e) {}
+            copyTextToClipboard(caption);
 
             const finalizeState = () => {
                 if (!Array.isArray(currentOrder.seenPackets)) currentOrder.seenPackets = [];
@@ -1432,7 +1454,7 @@
                 return;
             }
 
-            // Fallback download for desktop browsers that do not support file sharing
+            // Desktop fallback: download file, copy caption, and guide user
             finalizeState();
             const link = document.createElement('a');
             link.href = URL.createObjectURL(file);
@@ -1441,7 +1463,7 @@
             link.click();
             document.body.removeChild(link);
             setTimeout(() => URL.revokeObjectURL(link.href), 1000);
-            showToast('تم تنزيل ملف HTML ونسخ نص الواتساب للحافظة ✅');
+            showToast('تم تنزيل الملف ونسخ النص! الصق النص وأرفق الملف في واتساب ويب ✅');
         }
         function triggerReverseDirective(type) {
             if (!currentOrder) return;
@@ -1499,13 +1521,17 @@
             el('doc-preview-title').textContent = DOC_TITLES[type] || 'سند';
             const paper = el('doc-paper');
             const totals = computeOrderTotals(currentOrder);
-            const activeItems = (currentOrder.items || []).filter(i => !i.deleted);
+            const activeItems = (currentOrder.items || []).filter(it => !it.deleted);
             const watermark = currentOrder.status === 'cancelled'
-                ? '<div class="watermark-overlay text-rose-600"><span>ملغي CANCELLED</span></div>'
-                : currentOrder.status === 'hold'
-                ? '<div class="watermark-overlay text-amber-600"><span>معلّق HOLD</span></div>'
-                : '';
-            const rows = activeItems.map((it, i) => `<tr class="border-b border-slate-200"><td class="py-2 px-2 text-center">${i + 1}</td><td class="py-2 px-2 font-bold">${escapeHtml(it.desc)}</td><td class="py-2 px-2 text-center">${escapeHtml(it.qty)} ${escapeHtml(it.unit)}</td>${type !== 'jobOrder' && type !== 'shippingLabel' ? `<td class="py-2 px-2 text-center">${formatMoney(it.unitPrice)}</td><td class="py-2 px-2 text-center font-bold">${formatMoney(it.totalPrice || (parseFloat(it.qty)||0)*(parseFloat(it.unitPrice)||0))}</td>` : ''}</tr>`).join('');
+                ? '<div class="watermark-overlay text-rose-600"><span>ملغي / CANCELLED</span></div>'
+                : (currentOrder.status === 'hold' ? '<div class="watermark-overlay text-amber-600"><span>معلّق / HOLD</span></div>' : '');
+            const showImgs = !!currentOrder.showItemImagesInDoc;
+            const rows = activeItems.map((it, i) => {
+                const imgHtml = (showImgs && it.thumbDataUrl)
+                    ? `<img src="${it.thumbDataUrl}" alt="" class="w-12 h-12 object-cover rounded-lg border border-slate-200 inline-block ml-2 align-middle">`
+                    : '';
+                return `<tr class="border-b border-slate-200"><td class="py-2 px-2 text-center">${i + 1}</td><td class="py-2 px-2 font-bold">${imgHtml}<span class="align-middle">${escapeHtml(it.desc)}</span></td><td class="py-2 px-2 text-center">${escapeHtml(it.qty)} ${escapeHtml(it.unit)}</td>${type !== 'jobOrder' && type !== 'shippingLabel' ? `<td class="py-2 px-2 text-center">${formatMoney(it.unitPrice)}</td><td class="py-2 px-2 text-center font-bold">${formatMoney(it.totalPrice || (parseFloat(it.qty)||0)*(parseFloat(it.unitPrice)||0))}</td>` : ''}</tr>`;
+            }).join('');
             paper.innerHTML = `${watermark}
                 <div class="flex items-start justify-between border-b-4 border-[#0a364c] pb-4 mb-6">
                     <div>
@@ -1546,14 +1572,32 @@
             link.href = canvas.toDataURL('image/png');
             link.click();
         }
-
-        // ============================================================
-        // 11. Manifest & Offline Analytics
-        // ============================================================
-        function openManifestModal() {
-            const list = ordersCache.filter(o => ['ready_dispatch', 'shipped'].includes(o.status));
-            el('manifest-content').innerHTML = list.length ? `<table class="w-full border border-slate-200"><thead class="bg-slate-100"><tr><th class="p-2 text-right">الطلب</th><th class="p-2 text-right">العميل</th><th class="p-2">المدينة</th><th class="p-2">الشركة</th><th class="p-2">البوليصة</th></tr></thead><tbody>${list.map(o => `<tr class="border-t"><td class="p-2 font-bold">${escapeHtml(o.orderId)}</td><td class="p-2">${escapeHtml(o.customer)}</td><td class="p-2 text-center">${escapeHtml(o.shipping?.city || '—')}</td><td class="p-2 text-center">${escapeHtml(o.shipping?.carrier || '—')}</td><td class="p-2 text-center">${escapeHtml(o.shipping?.trackingNo || '—')}</td></tr>`).join('')}</tbody></table>` : '<p class="text-center text-slate-400 py-8">لا توجد طلبات جاهزة للشحن أو مشحونة حالياً.</p>';
-            el('manifest-modal').classList.remove('hidden');
+        async function shareDocViaWhatsApp() {
+            if (!currentOrder) return;
+            const docTitle = el('doc-preview-title').textContent || 'سند';
+            const caption = `📄 *${docTitle} — لؤلؤة الطباعة*\nالعميل: ${currentOrder.customer || '—'}`;
+            copyTextToClipboard(caption);
+            try {
+                const canvas = await html2canvas(el('doc-paper'), { scale: 2, backgroundColor: '#ffffff' });
+                const blob = await new Promise(r => canvas.toBlob(r, 'image/png'));
+                const file = new File([blob], `${currentOrder.orderId}.png`, { type: 'image/png' });
+                if (navigator.canShare && navigator.canShare({ files: [file] })) {
+                    await navigator.share({ title: docTitle, text: caption, files: [file] });
+                    showToast('تمت مشاركة السند عبر واتساب ✅');
+                    return;
+                }
+                const link = document.createElement('a');
+                link.download = `${currentOrder.orderId}.png`;
+                link.href = canvas.toDataURL('image/png');
+                link.click();
+                const phone = (currentOrder.customerPhone || '').replace(/[^\d]/g, '');
+                const waUrl = phone ? `https://wa.me/${phone}?text=${encodeURIComponent(caption)}` : `https://wa.me/?text=${encodeURIComponent(caption)}`;
+                window.open(waUrl, '_blank', 'noopener');
+                showToast('تم تنزيل صورة السند ونسخ النص وفتح واتساب ✅');
+            } catch (e) {
+                if (e && e.name === 'AbortError') return;
+                showToast('تعذرت المشاركة المباشرة.');
+            }
         }
         function openAnalyticsModal() {
             const active = ordersCache.filter(o => o.status !== 'cancelled');
@@ -1561,6 +1605,31 @@
             const byStatus = Object.entries(ORDER_STATUSES).map(([k, v]) => `<div class="bg-slate-50 border border-slate-200 rounded-xl p-3 flex justify-between"><span>${v.label}</span><strong>${ordersCache.filter(o => o.status === k).length}</strong></div>`).join('');
             el('analytics-content').innerHTML = `<div class="grid grid-cols-2 gap-3"><div class="bg-sky-50 border border-sky-200 rounded-xl p-4"><div class="text-slate-500 font-bold">إجمالي الطلبات الفعّالة</div><div class="text-2xl font-black text-[#0a364c]">${active.length}</div></div><div class="bg-emerald-50 border border-emerald-200 rounded-xl p-4"><div class="text-slate-500 font-bold">إجمالي المبيعات التقديرية</div><div class="text-2xl font-black text-emerald-700">${formatMoney(totalRevenue)} ر.س</div></div></div><div class="grid grid-cols-2 gap-2">${byStatus}</div>`;
             el('analytics-modal').classList.remove('hidden');
+        }
+
+        function openManifestModal() {
+            const ready = ordersCache.filter(o => o.status === 'ready_dispatch');
+            const wrap = el('manifest-content');
+            if (!ready.length) {
+                wrap.innerHTML = '<div class="text-center py-8 text-slate-400">لا توجد طلبات جاهزة للشحن حالياً.</div>';
+            } else {
+                const groups = {};
+                ready.forEach(o => {
+                    const carrier = (o.shipping?.carrier || 'غير محدد').trim() || 'غير محدد';
+                    if (!groups[carrier]) groups[carrier] = [];
+                    groups[carrier].push(o);
+                });
+                wrap.innerHTML = Object.entries(groups).map(([carrier, list]) => `
+                    <div class="mb-3 bg-slate-50 border border-slate-200 rounded-xl p-3 space-y-2">
+                        <div class="font-extrabold text-[#0a364c]">🚚 ${escapeHtml(carrier)} (${list.length})</div>
+                        ${list.map(o => `<div class="bg-white border border-slate-200 rounded-lg p-2 flex flex-wrap justify-between gap-2">
+                            <div><strong>${escapeHtml(o.orderId)}</strong> — ${escapeHtml(o.customer || '—')} <span class="text-slate-500">(${escapeHtml(o.shipping?.city || '—')})</span></div>
+                            <div class="text-slate-600">${escapeHtml(o.shipping?.packagesCount || '1')} طرد · ${escapeHtml(o.shipping?.trackingNo || 'بدون بوليصة')}</div>
+                        </div>`).join('')}
+                    </div>
+                `).join('');
+            }
+            el('manifest-modal').classList.remove('hidden');
         }
 
         // ============================================================
