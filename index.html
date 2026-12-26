@@ -1448,12 +1448,19 @@
                 navigator.share(shareData)
                     .then(() => {
                         finalizeState();
+                        if (isMacDesktop) {
+                            // Re-copy caption after share sheet closes in case macOS replaced clipboard with the file.
+                            copyTextToClipboard(caption);
+                        }
                         showToast(isMacDesktop
                             ? 'تمت المشاركة! (النص منسوخ في الحافظة للصقه بجانب الملف) ✅'
                             : 'تمت المشاركة بنجاح! (الشرح منسوخ أيضاً في الحافظة إن لزم) ✅');
                     })
                     .catch((e) => {
-                        if (e && e.name === 'AbortError') return;
+                        if (e && e.name === 'AbortError') {
+                            if (isMacDesktop) copyTextToClipboard(caption);
+                            return;
+                        }
                         finalizeState();
                         window.open(`https://wa.me/?text=${encodeURIComponent(caption + '\n' + targetUrl)}`, '_blank', 'noopener');
                     });
