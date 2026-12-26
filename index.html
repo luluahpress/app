@@ -1429,38 +1429,34 @@
             const fileName = `${safeId}.html`;
             const file = new File([html], fileName, { type: 'text/html' });
 
-            // Copy WhatsApp caption automatically
-            copyTextToClipboard(caption);
-
             const finalizeState = () => {
                 if (!Array.isArray(currentOrder.seenPackets)) currentOrder.seenPackets = [];
                 if (packetId && !currentOrder.seenPackets.includes(packetId)) currentOrder.seenPackets.push(packetId);
                 closeRouteOrderModal();
                 saveCurrentOrder(false);
             };
-            // Re-enable native share sheet on Mobile & Windows (where WhatsApp receives text + file cleanly).
-            // On macOS, pass only { files: [file] } so choosing "Copy" won't duplicate items; caption is already copied.
-            const isMacDesktop = /Macintosh|Mac OS X/i.test(navigator.userAgent || '') && !/iPhone|iPad|iPod/i.test(navigator.userAgent || '');
-            if (navigator.canShare && navigator.canShare({ files: [file] })) {
-                const shareData = isMacDesktop
-                    ? { files: [file] }
-                    : { title, text: caption, files: [file] };
-                navigator.share(shareData)
+            const downloadAndCopyFallback = () => {
+                copyTextToClipboard(caption);
+                finalizeState();
+                const link = document.createElement('a');
+                link.href = URL.createObjectURL(file);
+                link.download = fileName;
+                document.body.appendChild(link);
+                link.click();
+                document.body.removeChild(link);
+                setTimeout(() => URL.revokeObjectURL(link.href), 1000);
+                showToast('تم تنزيل ملف HTML ونسخ النص! أرفق الملف والصق النص في واتساب ✅');
+            };
+            // Use the same share payload across macOS, Windows, and mobile without pre-copying to clipboard.
+            const sharePayload = { title, text: caption, files: [file] };
+            if (navigator.canShare && navigator.canShare(sharePayload)) {
+                navigator.share(sharePayload)
                     .then(() => {
                         finalizeState();
-                        if (isMacDesktop) {
-                            // Re-copy caption after share sheet closes in case macOS replaced clipboard with the file.
-                            copyTextToClipboard(caption);
-                        }
-                        showToast(isMacDesktop
-                            ? 'تمت المشاركة! (النص منسوخ في الحافظة للصقه بجانب الملف) ✅'
-                            : 'تمت المشاركة بنجاح! (الشرح منسوخ أيضاً في الحافظة إن لزم) ✅');
+                        showToast('تمت المشاركة بنجاح ✅');
                     })
                     .catch((e) => {
-                        if (e && e.name === 'AbortError') {
-                            if (isMacDesktop) copyTextToClipboard(caption);
-                            return;
-                        }
+                        if (e && e.name === 'AbortError') return;
                         finalizeState();
                         window.open(`https://wa.me/?text=${encodeURIComponent(caption + '\n' + targetUrl)}`, '_blank', 'noopener');
                     });
@@ -1468,15 +1464,7 @@
             }
 
             // Fallback for browsers without Web Share API file support
-            finalizeState();
-            const link = document.createElement('a');
-            link.href = URL.createObjectURL(file);
-            link.download = fileName;
-            document.body.appendChild(link);
-            link.click();
-            document.body.removeChild(link);
-            setTimeout(() => URL.revokeObjectURL(link.href), 1000);
-            showToast('تم تنزيل الملف ونسخ النص! الصق النص وأرفق الملف في واتساب ويب ✅');
+            downloadAndCopyFallback();
         }
         function triggerReverseDirective(type) {
             if (!currentOrder) return;
@@ -1659,8 +1647,12 @@
             renderFilterChips();
             renderOrdersList();
             await handleIncomingHashPacket();
-            if ('serviceWorker' in navigator) {
-                try { navigator.serviceWorker.register('sw.js'); } catch (e) {}
+            const isLocalhost = ['localhost', '127.0.0.1'].includes(window.location.hostname);
+            const canRegisterSW = 'serviceWorker' in navigator && (window.location.protocol === 'https:' || (window.location.protocol === 'http:' && isLocalhost));
+            if (canRegisterSW) {
+                try {
+                    await navigator.serviceWorker.register('sw.js');
+                } catch (e) {}
             }
         };
     </script>
