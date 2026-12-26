@@ -1438,13 +1438,19 @@
                 closeRouteOrderModal();
                 saveCurrentOrder(false);
             };
-            // Direct share to WhatsApp ONLY on mobile devices (avoids macOS/Windows desktop share-sheet quirks)
-            const isMobileDevice = /Android|iPhone|iPad|iPod/i.test(navigator.userAgent || '');
-            if (isMobileDevice && navigator.canShare && navigator.canShare({ files: [file] })) {
-                navigator.share({ title, text: caption, files: [file] })
+            // Re-enable native share sheet on Mobile & Windows (where WhatsApp receives text + file cleanly).
+            // On macOS, pass only { files: [file] } so choosing "Copy" won't duplicate items; caption is already copied.
+            const isMacDesktop = /Macintosh|Mac OS X/i.test(navigator.userAgent || '') && !/iPhone|iPad|iPod/i.test(navigator.userAgent || '');
+            if (navigator.canShare && navigator.canShare({ files: [file] })) {
+                const shareData = isMacDesktop
+                    ? { files: [file] }
+                    : { title, text: caption, files: [file] };
+                navigator.share(shareData)
                     .then(() => {
                         finalizeState();
-                        showToast('تمت المشاركة! (الشرح منسوخ في الحافظة للصق السريع إن لزم) ✅');
+                        showToast(isMacDesktop
+                            ? 'تمت المشاركة! (النص منسوخ في الحافظة للصقه بجانب الملف) ✅'
+                            : 'تمت المشاركة بنجاح! (الشرح منسوخ أيضاً في الحافظة إن لزم) ✅');
                     })
                     .catch((e) => {
                         if (e && e.name === 'AbortError') return;
@@ -1454,7 +1460,7 @@
                 return;
             }
 
-            // Desktop fallback: download file, copy caption, and guide user
+            // Fallback for browsers without Web Share API file support
             finalizeState();
             const link = document.createElement('a');
             link.href = URL.createObjectURL(file);
