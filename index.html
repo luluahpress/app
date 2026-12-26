@@ -1438,9 +1438,9 @@
                 closeRouteOrderModal();
                 saveCurrentOrder(false);
             };
-
-            // Direct share to WhatsApp on supported mobile browsers
-            if (navigator.canShare && navigator.canShare({ files: [file] })) {
+            // Direct share to WhatsApp ONLY on mobile devices (avoids macOS/Windows desktop share-sheet quirks)
+            const isMobileDevice = /Android|iPhone|iPad|iPod/i.test(navigator.userAgent || '');
+            if (isMobileDevice && navigator.canShare && navigator.canShare({ files: [file] })) {
                 navigator.share({ title, text: caption, files: [file] })
                     .then(() => {
                         finalizeState();
