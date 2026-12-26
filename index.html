@@ -1712,10 +1712,28 @@
                     ${c.address ? `<div class="text-[10px] font-bold text-slate-600 bg-slate-50 border border-slate-200 rounded-xl px-3 py-2 text-center">${c.address}</div>` : ''}
                     ${(() => {
                         if (!s.phone && !s.bankAccount && !s.locationUrl) return '';
-                        return `<div class="grid grid-cols-3 gap-3 pt-4 border-t border-slate-200 text-[11px]">
-                            ${s.phone ? `<div class="bg-slate-50 border border-slate-200 rounded-xl p-2.5 flex items-center justify-between gap-2"><div class="min-w-0"><div class="font-bold text-slate-500">جوال الموظف</div><div class="font-extrabold text-[#0a364c] break-all">${s.phone}</div></div><div id="doc-qr-phone" class="shrink-0 bg-white p-1 rounded border border-slate-200"></div></div>` : ''}
-                            ${s.bankAccount ? `<div class="bg-slate-50 border border-slate-200 rounded-xl p-2.5 flex items-center justify-between gap-2"><div class="min-w-0"><div class="font-bold text-slate-500">حساب التحويل</div><div class="font-bold text-slate-800 whitespace-pre-line break-words">${s.bankAccount}</div></div><div id="doc-qr-bank" class="shrink-0 bg-white p-1 rounded border border-slate-200"></div></div>` : ''}
-                            ${s.locationUrl ? `<div class="bg-slate-50 border border-slate-200 rounded-xl p-2.5 flex items-center justify-between gap-2"><div class="min-w-0"><div class="font-bold text-slate-500">الموقع الجغرافي</div><div class="font-bold text-sky-700 break-all">${s.locationUrl}</div></div><div id="doc-qr-location" class="shrink-0 bg-white p-1 rounded border border-slate-200"></div></div>` : ''}
+                        return `<div class="grid grid-cols-3 gap-3 pt-4 border-t border-slate-200 text-[11px] items-stretch">
+                            ${s.phone ? `<div class="bg-slate-50 border border-slate-200 rounded-xl p-2.5 flex flex-col gap-2">
+                                <div class="flex items-center justify-between gap-2">
+                                    <div class="font-extrabold text-[#0a364c]">جوال الموظف</div>
+                                    <div id="doc-qr-phone" class="shrink-0 bg-white p-1 rounded border border-slate-200"></div>
+                                </div>
+                                <div class="font-extrabold text-[#0a364c] text-[10px] break-all w-full pt-1.5 border-t border-slate-200/80" dir="ltr">${s.phone}</div>
+                            </div>` : ''}
+                            ${s.bankAccount ? `<div class="bg-slate-50 border border-slate-200 rounded-xl p-2.5 flex flex-col gap-2">
+                                <div class="flex items-center justify-between gap-2">
+                                    <div class="font-extrabold text-[#0a364c]">حساب التحويل</div>
+                                    <div id="doc-qr-bank" class="shrink-0 bg-white p-1 rounded border border-slate-200"></div>
+                                </div>
+                                <div class="font-bold text-slate-800 text-[10px] leading-relaxed whitespace-pre-line break-words w-full pt-1.5 border-t border-slate-200/80">${s.bankAccount}</div>
+                            </div>` : ''}
+                            ${s.locationUrl ? `<div class="bg-slate-50 border border-slate-200 rounded-xl p-2.5 flex flex-col gap-2">
+                                <div class="flex items-center justify-between gap-2">
+                                    <div class="font-extrabold text-[#0a364c]">الموقع الجغرافي</div>
+                                    <div id="doc-qr-location" class="shrink-0 bg-white p-1 rounded border border-slate-200"></div>
+                                </div>
+                                <div class="font-bold text-sky-700 text-[10px] break-all w-full pt-1.5 border-t border-slate-200/80" dir="ltr">${s.locationUrl}</div>
+                            </div>` : ''}
                         </div>`;
                     })()}
                     ${companyStampDataUrl ? `<div id="doc-stamp-draggable" title="اسحب لتحريك الختم" style="position:absolute; left:${getStampPos().x}px; top:${getStampPos().y}px; z-index:30; cursor:move; user-select:none; touch-action:none;"><img src="${companyStampDataUrl}" alt="الختم الرسمي" draggable="false" class="h-28 w-auto max-w-[180px] object-contain pointer-events-none" style="opacity:0.95;"></div>` : ''}
