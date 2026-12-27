@@ -663,7 +663,7 @@
     <script>
         const APP_BASE_URL = window.location.href.split('#')[0];
         const DB_NAME = 'luluahpress_orders_db';
-        const DB_VERSION = 4;
+        const DB_VERSION = 5;
         const VAT_RATE = 0.15;
 
         const ORDER_STATUSES = {
@@ -846,10 +846,14 @@
                 const req = indexedDB.open(DB_NAME, DB_VERSION);
                 req.onupgradeneeded = e => {
                     const d = e.target.result;
-                    if (!d.objectStoreNames.contains('orders')) d.createObjectStore('orders', { keyPath: 'orderId' });
-                    if (!d.objectStoreNames.contains('customers')) d.createObjectStore('customers', { keyPath: 'name' });
-                    if (!d.objectStoreNames.contains('catalog')) d.createObjectStore('catalog', { keyPath: 'desc' });
-                    if (!d.objectStoreNames.contains('settings')) d.createObjectStore('settings', { keyPath: 'key' });
+                    // إعادة بناء المخازن بشكل نظيف عند الترقية لضمان تطابق keyPath في جميع الأجهزة
+                    ['orders', 'customers', 'catalog', 'settings'].forEach(storeName => {
+                        if (d.objectStoreNames.contains(storeName)) d.deleteObjectStore(storeName);
+                    });
+                    d.createObjectStore('orders', { keyPath: 'orderId' });
+                    d.createObjectStore('customers', { keyPath: 'name' });
+                    d.createObjectStore('catalog', { keyPath: 'desc' });
+                    d.createObjectStore('settings', { keyPath: 'key' });
                 };
                 req.onsuccess = e => { db = e.target.result; resolve(db); };
                 req.onerror = e => reject(e);
@@ -860,11 +864,22 @@
             req.onsuccess = () => res(req.result || []);
             req.onerror = () => res([]);
         });
-        const txPut = (store, val) => new Promise(res => {
-            const tx = db.transaction(store, 'readwrite');
-            tx.objectStore(store).put(val);
-            tx.oncomplete = () => res(true);
-            tx.onerror = () => res(false);
+        const txPut = (store, val) => new Promise((res, rej) => {
+            try {
+                const tx = db.transaction(store, 'readwrite');
+                const objStore = tx.objectStore(store);
+                const kp = objStore.keyPath;
+                const payload = (val && typeof val === 'object') ? { ...val } : val;
+                if (typeof kp === 'string' && payload && typeof payload === 'object' && (payload[kp] === undefined || payload[kp] === null || payload[kp] === '')) {
+                    // التوافق مع أي keyPath قديم في IndexedDB على جهاز المستخدم
+                    payload[kp] = payload.name || payload.desc || payload.orderId || payload.key || uid(store.toUpperCase());
+                }
+                objStore.put(payload);
+                tx.oncomplete = () => res(true);
+                tx.onerror = e => rej(e?.target?.error || tx.error || new Error('فشل الحفظ في قاعدة البيانات'));
+            } catch (err) {
+                rej(err);
+            }
         });
         const txDel = (store, key) => new Promise(res => {
             const tx = db.transaction(store, 'readwrite');
