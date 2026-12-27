@@ -1407,6 +1407,9 @@
             try {
                 if (document.activeElement) document.activeElement.blur();
                 if (!db) await initDB();
+                if (!db.objectStoreNames.contains('customers')) {
+                    return showToast('مخزن العملاء غير مهيأ — أعد تحميل الصفحة.');
+                }
                 const name = (editingCustomerOriginalName || el('cust-dlg-name')?.value || '').trim();
                 if (!name) return showToast('اسم العميل مطلوب.');
                 const ok = await txPut('customers', {
@@ -1422,7 +1425,7 @@
                 showToast('تم حفظ العميل ✅');
             } catch (err) {
                 console.error('saveCustomerFromDialog error:', err);
-                showToast('حدث خطأ أثناء حفظ العميل.');
+                showToast('خطأ: ' + (err?.message || err || 'غير معروف'));
             }
         }
         async function deleteCustomer(name) {
