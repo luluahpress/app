@@ -46,28 +46,28 @@
             <div class="flex-1 bg-[#fff200]"></div>
             <div class="flex-1 bg-[#0a364c]"></div>
         </div>
-        <div class="max-w-7xl mx-auto px-3 sm:px-5 py-3 flex flex-wrap items-center justify-between gap-2">
-            <div class="flex items-center gap-2.5 cursor-pointer" onclick="switchMainTab('orders')">
-                <div class="w-9 h-9 rounded-xl bg-white/10 border border-white/20 flex items-center justify-center font-black text-lg text-[#00a0dc]">ل</div>
-                <div>
-                    <h1 class="text-sm sm:text-base font-extrabold leading-tight">شركة لؤلؤة الطباعة</h1>
-                    <p class="text-[10px] sm:text-xs text-sky-200 leading-none">نظام إدارة الطلبات والسندات</p>
+        <div class="max-w-7xl mx-auto px-3 sm:px-5 py-2.5 flex items-center justify-between gap-2">
+            <div class="flex items-center gap-2 cursor-pointer min-w-0" onclick="switchMainTab('orders')">
+                <div class="w-8 h-8 sm:w-9 sm:h-9 shrink-0 rounded-xl bg-white/10 border border-white/20 flex items-center justify-center font-black text-base sm:text-lg text-[#00a0dc]">ل</div>
+                <div class="min-w-0">
+                    <h1 class="text-sm sm:text-base font-extrabold leading-tight truncate">شركة لؤلؤة الطباعة</h1>
+                    <p class="hidden sm:block text-[10px] sm:text-xs text-sky-200 leading-none">نظام إدارة الطلبات والسندات</p>
                 </div>
             </div>
-            <div class="flex flex-wrap items-center gap-1.5">
-                <button type="button" onclick="openStaffProfileDialog()" id="staff-profile-btn" class="bg-white/10 hover:bg-white/20 text-white text-[11px] font-bold px-2.5 py-1.5 rounded-xl border border-white/15">⚙️ الإعدادات</button>
-                <button type="button" onclick="openManifestModal()" class="bg-white/10 hover:bg-white/20 text-white text-[11px] font-bold px-2.5 py-1.5 rounded-xl border border-white/15">🚚 كشف الشحن</button>
-                <button type="button" onclick="openReportsModal()" class="bg-white/10 hover:bg-white/20 text-white text-[11px] font-bold px-2.5 py-1.5 rounded-xl border border-white/15">📊 التقارير</button>
-                <button type="button" onclick="createNewOrder()" class="bg-[#00a0dc] hover:bg-sky-500 text-white text-xs font-extrabold px-3 py-1.5 rounded-xl shadow">+ طلب جديد</button>
+            <div class="flex items-center gap-1.5 shrink-0">
+                <button type="button" onclick="openStaffProfileDialog()" id="staff-profile-btn" title="الإعدادات" class="bg-white/10 hover:bg-white/20 text-white text-xs font-bold px-2.5 py-1.5 rounded-xl border border-white/15">⚙️</button>
+                <button type="button" onclick="openManifestModal()" title="كشف الشحن" class="bg-white/10 hover:bg-white/20 text-white text-xs font-bold px-2.5 py-1.5 rounded-xl border border-white/15">🚚<span class="hidden sm:inline mr-1">كشف الشحن</span></button>
+                <button type="button" onclick="openReportsModal()" title="التقارير" class="bg-white/10 hover:bg-white/20 text-white text-xs font-bold px-2.5 py-1.5 rounded-xl border border-white/15">📊<span class="hidden sm:inline mr-1">التقارير</span></button>
+                <button type="button" onclick="createNewOrder()" class="bg-[#00a0dc] hover:bg-sky-500 text-white text-xs font-extrabold px-2.5 sm:px-3 py-1.5 rounded-xl shadow">+ طلب جديد</button>
             </div>
         </div>
         <!-- Main Navigation Tabs -->
         <nav class="bg-slate-100 border-b border-slate-200">
-            <div class="max-w-7xl mx-auto px-3 sm:px-5 py-2 flex flex-wrap gap-1.5">
-                <button type="button" id="tab-btn-orders" onclick="switchMainTab('orders')" class="tab-btn active text-xs font-extrabold px-3.5 py-2 rounded-xl text-slate-700 bg-white border border-slate-200 transition">📋 الطلبات</button>
-                <button type="button" id="tab-btn-editor" onclick="switchMainTab('editor')" class="tab-btn text-xs font-extrabold px-3.5 py-2 rounded-xl text-slate-700 bg-white border border-slate-200 transition">✏️ طلب جديد / تحرير</button>
-                <button type="button" id="tab-btn-customers" onclick="switchMainTab('customers')" class="tab-btn text-xs font-extrabold px-3.5 py-2 rounded-xl text-slate-700 bg-white border border-slate-200 transition">👥 العملاء</button>
-                <button type="button" id="tab-btn-catalog" onclick="switchMainTab('catalog')" class="tab-btn text-xs font-extrabold px-3.5 py-2 rounded-xl text-slate-700 bg-white border border-slate-200 transition">📦 البنود</button>
+            <div class="max-w-7xl mx-auto px-2 sm:px-5 py-1.5 grid grid-cols-4 gap-1.5">
+                <button type="button" id="tab-btn-orders" onclick="switchMainTab('orders')" class="tab-btn active text-[11px] sm:text-xs font-extrabold px-1.5 sm:px-3 py-2 rounded-xl text-slate-700 bg-white border border-slate-200 transition text-center whitespace-nowrap">📋 الطلبات</button>
+                <button type="button" id="tab-btn-editor" onclick="switchMainTab('editor')" class="tab-btn text-[11px] sm:text-xs font-extrabold px-1.5 sm:px-3 py-2 rounded-xl text-slate-700 bg-white border border-slate-200 transition text-center whitespace-nowrap">✏️ المحرر</button>
+                <button type="button" id="tab-btn-customers" onclick="switchMainTab('customers')" class="tab-btn text-[11px] sm:text-xs font-extrabold px-1.5 sm:px-3 py-2 rounded-xl text-slate-700 bg-white border border-slate-200 transition text-center whitespace-nowrap">👥 العملاء</button>
+                <button type="button" id="tab-btn-catalog" onclick="switchMainTab('catalog')" class="tab-btn text-[11px] sm:text-xs font-extrabold px-1.5 sm:px-3 py-2 rounded-xl text-slate-700 bg-white border border-slate-200 transition text-center whitespace-nowrap">📦 البنود</button>
             </div>
         </nav>
     </header>
@@ -106,9 +106,9 @@
                         <option value="contains">يحتوي</option>
                     </select>
                     <input id="ord-smart-val" type="text" oninput="renderOrdersList()" onchange="renderOrdersList()" placeholder="القيمة..." class="text-xs border border-slate-300 rounded-xl px-3 py-2">
-                    <div class="flex flex-wrap gap-1.5 justify-end">
-                        <button type="button" onclick="exportCurrentViewJson('orders')" class="bg-emerald-50 hover:bg-emerald-100 text-emerald-900 border border-emerald-200 text-[11px] font-bold px-2.5 py-1.5 rounded-xl">📤 تصدير JSON</button>
-                        <label class="cursor-pointer bg-sky-50 hover:bg-sky-100 text-sky-900 border border-sky-200 text-[11px] font-bold px-2.5 py-1.5 rounded-xl">📥 استيراد JSON<input type="file" accept=".json,application/json" class="hidden" onchange="handleJsonImportFile(this, 'orders')"></label>
+                    <div class="flex flex-wrap items-center gap-1.5 justify-end">
+                        <button type="button" onclick="exportCurrentViewJson('orders')" class="inline-flex items-center justify-center gap-1 bg-emerald-50 hover:bg-emerald-100 text-emerald-900 border border-emerald-200 text-[11px] font-bold px-2.5 py-1.5 rounded-xl">📤 تصدير</button>
+                        <label class="inline-flex items-center justify-center gap-1 cursor-pointer bg-sky-50 hover:bg-sky-100 text-sky-900 border border-sky-200 text-[11px] font-bold px-2.5 py-1.5 rounded-xl">📥 استيراد<input type="file" accept=".json,application/json" class="hidden" onchange="handleJsonImportFile(this, 'orders')"></label>
                     </div>
                 </div>
                 <div class="flex flex-wrap items-center justify-between gap-2">
@@ -287,8 +287,8 @@
                     <p class="text-[11px] text-slate-500 font-semibold">اسم العميل هو المفتاح الرئيسي لمنع التكرار · اضغط تحرير لتعديل البيانات في نافذة مستقلة.</p>
                 </div>
                 <div class="flex flex-wrap items-center gap-2">
-                    <button type="button" onclick="exportCurrentViewJson('customers')" class="bg-emerald-50 hover:bg-emerald-100 text-emerald-900 border border-emerald-200 text-xs font-extrabold px-3 py-2.5 rounded-xl">📤 تصدير JSON</button>
-                    <label class="cursor-pointer bg-sky-50 hover:bg-sky-100 text-sky-900 border border-sky-200 text-xs font-extrabold px-3 py-2.5 rounded-xl">📥 استيراد JSON<input type="file" accept=".json,application/json" class="hidden" onchange="handleJsonImportFile(this, 'customers')"></label>
+                    <button type="button" onclick="exportCurrentViewJson('customers')" class="inline-flex items-center justify-center gap-1 bg-emerald-50 hover:bg-emerald-100 text-emerald-900 border border-emerald-200 text-xs font-extrabold px-3 py-2.5 rounded-xl">📤 تصدير</button>
+                    <label class="inline-flex items-center justify-center gap-1 cursor-pointer bg-sky-50 hover:bg-sky-100 text-sky-900 border border-sky-200 text-xs font-extrabold px-3 py-2.5 rounded-xl">📥 استيراد<input type="file" accept=".json,application/json" class="hidden" onchange="handleJsonImportFile(this, 'customers')"></label>
                     <button type="button" onclick="sendQuickListsHtmlPacket('customers')" class="bg-emerald-50 hover:bg-emerald-100 text-emerald-900 border border-emerald-200 text-xs font-extrabold px-3.5 py-2.5 rounded-xl">📤 مزامنة عبر الواتساب</button>
                     <button type="button" onclick="openCustomerDialog()" class="bg-[#00a0dc] hover:bg-sky-600 text-white text-xs font-extrabold px-4 py-2.5 rounded-xl">+ إضافة عميل جديد</button>
                 </div>
@@ -321,8 +321,8 @@
                     <p class="text-[11px] text-slate-500 font-semibold">وصف البند هو المفتاح الرئيسي · أضف تفريعات الكميات والأسعار الفردية داخل كل بند.</p>
                 </div>
                 <div class="flex flex-wrap items-center gap-2">
-                    <button type="button" onclick="exportCurrentViewJson('catalog')" class="bg-emerald-50 hover:bg-emerald-100 text-emerald-900 border border-emerald-200 text-xs font-extrabold px-3 py-2.5 rounded-xl">📤 تصدير JSON</button>
-                    <label class="cursor-pointer bg-sky-50 hover:bg-sky-100 text-sky-900 border border-sky-200 text-xs font-extrabold px-3 py-2.5 rounded-xl">📥 استيراد JSON<input type="file" accept=".json,application/json" class="hidden" onchange="handleJsonImportFile(this, 'catalog')"></label>
+                    <button type="button" onclick="exportCurrentViewJson('catalog')" class="inline-flex items-center justify-center gap-1 bg-emerald-50 hover:bg-emerald-100 text-emerald-900 border border-emerald-200 text-xs font-extrabold px-3 py-2.5 rounded-xl">📤 تصدير</button>
+                    <label class="inline-flex items-center justify-center gap-1 cursor-pointer bg-sky-50 hover:bg-sky-100 text-sky-900 border border-sky-200 text-xs font-extrabold px-3 py-2.5 rounded-xl">📥 استيراد<input type="file" accept=".json,application/json" class="hidden" onchange="handleJsonImportFile(this, 'catalog')"></label>
                     <button type="button" onclick="sendQuickListsHtmlPacket('catalog')" class="bg-emerald-50 hover:bg-emerald-100 text-emerald-900 border border-emerald-200 text-xs font-extrabold px-3.5 py-2.5 rounded-xl">📤 مزامنة عبر الواتساب</button>
                     <button type="button" onclick="openCatalogDialog()" class="bg-[#00a0dc] hover:bg-sky-600 text-white text-xs font-extrabold px-4 py-2.5 rounded-xl">+ إضافة بند جديد</button>
                 </div>
@@ -411,6 +411,31 @@
                 </div>
                 <div class="space-y-3 pt-2 border-t border-slate-200">
                     <div class="text-xs font-extrabold text-slate-700 border-b border-slate-100 pb-1">🖋️ إعدادات السندات (الختم الرسمي)</div>
+                    <div class="flex flex-wrap items-center gap-2">
+                        <label class="cursor-pointer text-xs font-bold text-[#00a0dc] hover:bg-sky-50 border border-sky-200 px-3 py-1.5 rounded-xl">📷 رفع / تغيير الختم<input type="file" accept="image/*" class="hidden" onchange="handleStampFileUpload(this)"></label>
+                        <button type="button" id="remove-stamp-btn" onclick="removeStampImage()" class="hidden text-xs font-bold text-rose-600 hover:bg-rose-50 border border-rose-200 px-3 py-1.5 rounded-xl">حذف الختم</button>
+                    </div>
+                    <div id="stamp-preview-wrap" class="hidden pt-1">
+                        <img id="stamp-preview-img" src="" alt="معاينة الختم" class="h-20 w-auto object-contain rounded-lg border border-slate-200 bg-slate-50 p-1">
+                    </div>
+                </div>
+            </div>
+            <div class="flex justify-end gap-2 pt-2 border-t border-slate-100">
+                <button type="button" onclick="el('staff-profile-modal').classList.add('hidden')" class="px-4 py-2 text-xs font-bold text-slate-600 bg-slate-100 rounded-xl">إلغاء</button>
+                <button type="button" onclick="saveStaffProfile()" class="px-4 py-2 text-xs font-extrabold text-white bg-[#00a0dc] rounded-xl">حفظ الإعدادات</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- Customer Dialog -->
+    <div id="customer-dialog-modal" class="hidden fixed inset-0 z-50 bg-slate-900/60 flex items-center justify-center p-4">
+        <div class="bg-white rounded-2xl max-w-md w-full p-5 space-y-4 shadow-2xl">
+            <div class="flex items-center justify-between">
+                <h3 class="text-base font-extrabold text-[#0a364c]" id="cust-dialog-title">إضافة عميل جديد</h3>
+                <button type="button" onclick="el('customer-dialog-modal').classList.add('hidden')" class="text-slate-400 hover:text-slate-700 text-lg font-bold">×</button>
+            </div>
+            <div class="space-y-3">
+                <div class="space-y-1">
                     <div class="flex items-center justify-between gap-2">
                         <label class="text-[11px] font-bold text-slate-600">اسم العميل (المفتاح الرئيسي)</label>
                         <button type="button" id="cust-dlg-rename-btn" onclick="openRenameDialog('customer', editingCustomerOriginalName)" class="hidden text-[10px] font-bold text-amber-700 bg-amber-50 hover:bg-amber-100 border border-amber-200 px-2 py-0.5 rounded-lg">🔄 تغيير الاسم / توحيد</button>
