@@ -55,17 +55,16 @@
                 </div>
             </div>
             <div class="flex items-center gap-1.5 shrink-0">
-                <button type="button" onclick="openStaffProfileDialog()" id="staff-profile-btn" title="الإعدادات" class="bg-white/10 hover:bg-white/20 text-white text-xs font-bold px-2.5 py-1.5 rounded-xl border border-white/15">⚙️</button>
+                <button type="button" onclick="openStaffProfileDialog()" id="staff-profile-btn" title="الإعدادات" class="bg-white/10 hover:bg-white/20 text-white text-xs font-bold px-2.5 py-1.5 rounded-xl border border-white/15">⚙️ إعدادات</button>
                 <button type="button" onclick="openManifestModal()" title="كشف الشحن" class="bg-white/10 hover:bg-white/20 text-white text-xs font-bold px-2.5 py-1.5 rounded-xl border border-white/15">🚚<span class="hidden sm:inline mr-1">كشف الشحن</span></button>
                 <button type="button" onclick="openReportsModal()" title="التقارير" class="bg-white/10 hover:bg-white/20 text-white text-xs font-bold px-2.5 py-1.5 rounded-xl border border-white/15">📊<span class="hidden sm:inline mr-1">التقارير</span></button>
-                <button type="button" onclick="createNewOrder()" class="bg-[#00a0dc] hover:bg-sky-500 text-white text-xs font-extrabold px-2.5 sm:px-3 py-1.5 rounded-xl shadow">+ طلب جديد</button>
             </div>
         </div>
         <!-- Main Navigation Tabs -->
         <nav class="bg-slate-100 border-b border-slate-200">
             <div class="max-w-7xl mx-auto px-2 sm:px-5 py-1.5 grid grid-cols-4 gap-1.5">
                 <button type="button" id="tab-btn-orders" onclick="switchMainTab('orders')" class="tab-btn active text-[11px] sm:text-xs font-extrabold px-1.5 sm:px-3 py-2 rounded-xl text-slate-700 bg-white border border-slate-200 transition text-center whitespace-nowrap">📋 الطلبات</button>
-                <button type="button" id="tab-btn-editor" onclick="switchMainTab('editor')" class="tab-btn text-[11px] sm:text-xs font-extrabold px-1.5 sm:px-3 py-2 rounded-xl text-slate-700 bg-white border border-slate-200 transition text-center whitespace-nowrap">✏️ المحرر</button>
+                <button type="button" id="tab-btn-editor" onclick="switchMainTab('editor')" class="tab-btn text-[11px] sm:text-xs font-extrabold px-1.5 sm:px-3 py-2 rounded-xl text-slate-700 bg-white border border-slate-200 transition text-center whitespace-nowrap">➕ طلب جديد</button>
                 <button type="button" id="tab-btn-customers" onclick="switchMainTab('customers')" class="tab-btn text-[11px] sm:text-xs font-extrabold px-1.5 sm:px-3 py-2 rounded-xl text-slate-700 bg-white border border-slate-200 transition text-center whitespace-nowrap">👥 العملاء</button>
                 <button type="button" id="tab-btn-catalog" onclick="switchMainTab('catalog')" class="tab-btn text-[11px] sm:text-xs font-extrabold px-1.5 sm:px-3 py-2 rounded-xl text-slate-700 bg-white border border-slate-200 transition text-center whitespace-nowrap">📦 البنود</button>
             </div>
@@ -732,8 +731,14 @@
         // Staff Profile & General Settings (IndexedDB)
         function getStaffProfile() { return staffProfileCache || {}; }
         function updateStaffProfileButton() {
-            const s = getStaffProfile();
-            el('staff-profile-btn').textContent = s.name ? `⚙️ ${s.name}` : '⚙️ الإعدادات';
+            const btn = el('staff-profile-btn');
+            if (btn) btn.textContent = '⚙️ إعدادات';
+        }
+        function updateEditorTabLabel() {
+            const btn = el('tab-btn-editor');
+            if (!btn) return;
+            const isEditingExisting = currentOrder && ordersCache.some(o => o.orderId === currentOrder.orderId);
+            btn.textContent = isEditingExisting ? '✏️ تحرير' : '➕ طلب جديد';
         }
         async function loadSettingsFromDB() {
             if (!db || !db.objectStoreNames.contains('settings')) return;
@@ -879,6 +884,7 @@
                 el(`${t}-tab-view`)?.classList.toggle('hidden', t !== tab);
                 el(`tab-btn-${t}`)?.classList.toggle('active', t === tab);
             });
+            updateEditorTabLabel();
             if (tab === 'orders') renderOrdersList();
             if (tab === 'customers') renderCustomersTab();
             if (tab === 'catalog') renderCatalogTab();
@@ -1090,6 +1096,7 @@
         }
         function renderOrderEditor() {
             if (!currentOrder) return;
+            updateEditorTabLabel();
             if (el('editor-order-title')) el('editor-order-title').textContent = `طلب رقم: ${currentOrder.orderId}`;
             if (el('editor-order-meta')) el('editor-order-meta').textContent = `آخر تحديث: ${formatTime(currentOrder.updatedAt)}`;
             const statusSel = el('ord-status');
